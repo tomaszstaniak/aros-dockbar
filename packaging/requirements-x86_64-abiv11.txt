@@ -1,3 +1,2 @@
-AROS x86_64, ABIv11 (for example AROS One). Tested on AROS ABIv11 2026.09
-under QEMU. Other systems are not tested. This package includes Weather
-(Widgets drawer); it needs a running TCP/IP stack for its data.
+AROS x86_64 ABIv11 (2026.09).
+Weather and Currency need a TCP/IP connection to fetch updates.

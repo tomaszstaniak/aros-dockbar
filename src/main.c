@@ -1656,13 +1656,20 @@ static void handle_widget_requests(void) {
   if(q->command!=DOCKBAR_WIDGETS_INSTALL || !q->path){ReplyMsg(m);continue;}
   struct DockAppletTarget target={"dockbar",dock_applets_variant(),DA_API_MAX};
   struct DockAppletPackage *pkg=calloc(1,sizeof *pkg);
-  if(!pkg){q->result=DOCKBAR_WIDGETS_FAILED;snprintf(q->text,sizeof q->text,"Not enough memory");ReplyMsg(m);continue;}
+  if(!pkg){q->result=DOCKBAR_WIDGETS_FAILED;snprintf(q->text,sizeof q->text,"Not enough memory to install the widget. Close some applications and try again.");ReplyMsg(m);continue;}
   int r=dock_applet_install_check((const char *)q->path,&target,pkg,q->text,sizeof q->text);
   if(!r && dock_applets_package_busy(pkg->id)){r=DA_INSTALL_BUSY;snprintf(q->text,sizeof q->text,"%.80s is working right now; try again in a moment",pkg->name);}
   /* A fresh scan: a drawer added by hand since the last one must be seen,
    * or the install would take it for free space. */
   struct DockAppletCatalog *now=r?NULL:calloc(1,sizeof *now);
-  if(!r && (!now || !dock_applet_scan(dock_applets_root(),&target,now))){r=DA_INSTALL_FAILED;snprintf(q->text,sizeof q->text,"The widget drawer could not be read");}
+  if(!r && !now){
+   r=DA_INSTALL_FAILED;
+   snprintf(q->text,sizeof q->text,"Not enough memory to install the widget. Close some applications and try again.");
+  }else if(!r && !dock_applet_scan(dock_applets_root(),&target,now)){
+   r=DA_INSTALL_FAILED;
+   dock_applet_scan_message(now,dock_applets_root(),q->text,sizeof q->text);
+   note("WIDGETS install opendir %s failed (errno %d)",dock_applets_root(),now->open_error);
+  }
   if(!r)r=dock_applet_install_copy(pkg,dock_applets_root(),&target,now,q->text,sizeof q->text);
   free(now);
   note("WIDGETS install %s from %.200s: %d %s",pkg->id[0]?pkg->id:"?",(const char *)q->path,r,q->text);

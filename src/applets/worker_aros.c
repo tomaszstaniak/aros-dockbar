@@ -75,7 +75,8 @@ static int absolute(const char *p, char *out) {
 }
 void dock_applets_rescan(void) {
   struct DockAppletTarget target = {"dockbar", variant(), DA_API_MAX};
-  dock_applet_scan(packages_root, &target, &catalog);
+  if (!dock_applet_scan(packages_root, &target, &catalog))
+    NOTE("WIDGETS opendir %s failed (errno %d)", packages_root, catalog.open_error);
   for (struct DockAppletRuntime *r = instances; r; r = r->next)
     r->reconcile_pending = 1;
 }

@@ -195,17 +195,18 @@ int dock_applet_ui_picker(struct Screen *screen) {
         attach(MUIMasterBase, ui.body,
                obj(MUIC_Cycle, MUIA_Cycle_Entries, (IPTR)ui.entry_ptrs,
                    MUIA_CycleChain, TRUE, TAG_DONE));
-  else
-    attach(MUIMasterBase, ui.body,
-           text(MUIMasterBase, "No packages found in Widgets. Copy a package "
-                               "folder there, then Rescan."));
+  else {
+    dock_applet_scan_message(c, dock_applets_root(), ui.title, sizeof ui.title);
+    attach(MUIMasterBase, ui.body, text(MUIMasterBase, ui.title));
+  }
   if (ui.runtime && ui.runtime->recovered)
     snprintf(
         ui.message, sizeof ui.message,
         "Recovered settings backup. Save restores the primary settings file.");
   Object *buttons = attach(MUIMasterBase, ui.body,
                            obj(MUIC_Group, MUIA_Group_Horiz, TRUE, TAG_DONE));
-  button(MUIMasterBase, buttons, "Add", 1);
+  if (c->count)
+    button(MUIMasterBase, buttons, "Add", 1);
   button(MUIMasterBase, buttons, "Rescan", 5);
   button(MUIMasterBase, buttons, "Cancel", 99);
   if (c->overflow)
@@ -563,7 +564,8 @@ int dock_applet_ui_poll(uint64_t now, char *selected, size_t cap) {
       dock_applet_ui_close();
       return 1;
     }
-    message(c->count ? c->packages[at].reason : "No widgets installed");
+    if (at < (IPTR)c->count)
+      message(c->packages[at].reason);
   }
   if (action == 2 && ui.runtime) {
     for (int i = 0; i < ui.form.count; i++) {

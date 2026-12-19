@@ -1,6 +1,7 @@
 #define _POSIX_C_SOURCE 200809L
 #include "applets/package.h"
 #include <assert.h>
+#include <errno.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -18,6 +19,21 @@ int main(int argc, char **argv) {
   assert(argc == 2);
   char p[1024], q[1024];
   snprintf(p, sizeof p, "%s/renamed", argv[1]);
+  struct DockAppletTarget t = {"dockbar", "test", 1};
+  struct DockAppletCatalog *c = calloc(1, sizeof *c);
+  char reply[160];
+  assert(c && !dock_applet_scan(p, &t, c) && c->open_error == ENOENT);
+  dock_applet_scan_message(c, p, reply, sizeof reply);
+  assert(strstr(reply, "not found") && strstr(reply, "renamed") &&
+         strstr(reply, "restore"));
+  memset(q, 'a', 500);
+  strcpy(q + 500, "/Widgets");
+  dock_applet_scan_message(c, q, reply, sizeof reply);
+  assert(strstr(reply, "...") && strstr(reply, "/Widgets") &&
+         strstr(reply, "archive."));
+  assert(dock_applet_scan(argv[1], &t, c) && !c->count && !c->open_error);
+  dock_applet_scan_message(c, argv[1], reply, sizeof reply);
+  assert(strstr(reply, "No widgets") && strstr(reply, "Rescan"));
   assert(!mkdir(p, 0700));
   put(p, "applet.json",
       "{\"schema\":1,\"id\":\"org.test.sample\",\"name\":\"Sample\","
@@ -31,8 +47,10 @@ int main(int argc, char **argv) {
       ",\"expanded\":{\"component\":\"rows\"}}");
   put(p, "LICENSE", "MIT");
   put(p, "provider", "must never execute");
-  struct DockAppletCatalog *c = calloc(1, sizeof *c);
-  struct DockAppletTarget t = {"dockbar", "test", 1};
+  snprintf(q, sizeof q, "%s/provider", p);
+  assert(!dock_applet_scan(q, &t, c) && c->open_error == ENOTDIR);
+  dock_applet_scan_message(c, q, reply, sizeof reply);
+  assert(strstr(reply, "A file is blocking"));
   assert(dock_applet_scan(argv[1], &t, c) && c->count == 1 &&
          c->packages[0].available);
   assert(!strcmp(c->packages[0].id, "org.test.sample"));

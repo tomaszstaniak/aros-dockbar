@@ -21,8 +21,11 @@ struct DockAppletPackage {
 };
 struct DockAppletCatalog {
   struct DockAppletPackage packages[DA_PACKAGES];
-  int count, overflow;
+  int count, overflow, scanned, open_error;
 };
+/* Also used in the 160-byte reply to an installer. */
+void dock_applet_scan_message(const struct DockAppletCatalog *, const char *root,
+                              char *out, size_t cap);
 int dock_applet_relative(const char *path);
 int dock_applet_path(const char *root, const char *relative, char *out,
                      size_t cap);
