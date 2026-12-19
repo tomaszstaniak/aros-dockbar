@@ -10,8 +10,9 @@ An Amiga-style dock for your applications, files and widgets.
 
 ## Get Dockbar
 
-[Download Dockbar 0.7.0](https://github.com/tomaszstaniak/aros-dockbar/releases/tag/v0.7.0)
-for mainline AROS on PC, AROS One / ABIv11 on PC, or Raspberry Pi.
+[Download Dockbar 0.7.2](https://github.com/tomaszstaniak/aros-dockbar/releases/tag/v0.7.2-r1)
+for AROS x86_64 ABIv1, x86_64 ABIv11 or Raspberry Pi AArch64 ABIv1.
+ABIv1 requires a nightly build from 24 November 2026 or later.
 Every package includes SVG icons and the Weather and Currency widgets.
 
 Unpack the archive and open **Dockbar**. Keep the whole Dockbar drawer together.
@@ -74,7 +75,7 @@ Weather screenshots show 0.5.2; the drawer panel is from 0.5-test12.
 ## Help and development
 
 - **ReadMe** in the download covers setup and starting Dockbar with the system.
-- [Release notes](https://github.com/tomaszstaniak/aros-dockbar/releases/tag/v0.7.0) cover changes and system requirements.
+- [Release notes](https://github.com/tomaszstaniak/aros-dockbar/releases/tag/v0.7.2-r1) cover changes and system requirements.
 - [Development guide](docs/development.md) covers building, configuration and runtime options.
 - [SVG dependency](docs/svg-dependency.md) documents the renderer and packaging.
 

@@ -28,7 +28,9 @@ export TZ=UTC  # same archive bytes on every host
 target=$dock_pack
 [ -f "$repo/packaging/requirements-$target.txt" ] && [ -f "$repo/packaging/build-$target.txt" ] ||
   { echo "No packaging/requirements-$target.txt or build-$target.txt" >&2; exit 1; }
-base="Dockbar-$version-$dock_archive"
+revision=$(awk '$1 == "revision" {print $3}' "$repo/packaging/application-$target.toml")
+case "$revision" in ''|*[!0-9]*|0) echo "Missing or invalid package revision" >&2; exit 1 ;; esac
+base="Dockbar-$version-r$revision-$dock_archive"
 [ -x "$build/package/Dockbar" ] || { echo "Run scripts/build.sh first" >&2; exit 1; }
 # A build made by the host tests with a stand-in compiler is never packaged.
 [ ! -e "$build/HOST-TEST-BUILD" ] || { echo "$build is a host-test build (stand-in compiler); not packaged" >&2; exit 1; }

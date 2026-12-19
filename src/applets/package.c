@@ -4,6 +4,7 @@
 #include "view.h"
 #include <ctype.h>
 #include <dirent.h>
+#include <errno.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -191,12 +192,63 @@ int dock_applet_load_dir(const char *dir, const struct DockAppletTarget *t,
   load(p, t);
   return p->available;
 }
+void dock_applet_scan_message(const struct DockAppletCatalog *c,
+                              const char *root, char *out, size_t cap) {
+  if (!c->scanned || !root[0]) {
+    snprintf(out, cap, "Dockbar couldn't start its widgets.\n"
+                       "Restart Dockbar with --log RAM:dockbar.log to check why.");
+    return;
+  }
+  /* Leave room for the advice even for a long --widgets path. */
+  char path[57];
+  size_t n = strlen(root);
+  if (n >= sizeof path)
+    snprintf(path, sizeof path, "%.23s...%.30s", root, root + n - 30);
+  else
+    memcpy(path, root, n + 1);
+  for (char *p = path; *p; ++p)
+    if ((unsigned char)*p < 32 || *p == 127)
+      *p = ' ';
+  const char *why, *action;
+  switch (c->open_error) {
+  case 0:
+    why = "No widgets found.";
+    action = "Copy the whole widget drawer here, then click Rescan.";
+    break;
+  case ENOENT:
+    why = "Widget drawer not found.";
+    action = "Create it or restore it from the Dockbar archive.";
+    break;
+  case ENOTDIR:
+    why = "A file is blocking the widget path.";
+    action = "Check each drawer name in the path.";
+    break;
+  case EACCES:
+    why = "Access to the widget drawer was denied.";
+    action = "Check the drawer's read permissions.";
+    break;
+  case ENOMEM:
+    why = "Not enough memory to read the widget list.";
+    action = "Close some applications and try again.";
+    break;
+  default:
+    why = "Can't open the widget drawer.";
+    action = "Check that you can open this drawer in Wanderer.";
+    break;
+  }
+  snprintf(out, cap, "%s\n%s\n%s", why, path, action);
+}
+
 int dock_applet_scan(const char *root, const struct DockAppletTarget *t,
                      struct DockAppletCatalog *c) {
   memset(c, 0, sizeof *c);
+  c->scanned = 1;
+  errno = 0;
   DIR *dir = opendir(root);
-  if (!dir)
+  if (!dir) {
+    c->open_error = errno ? errno : EIO;
     return 0;
+  }
   struct dirent *de;
   while ((de = readdir(dir))) {
     if (de->d_name[0] == '.')
