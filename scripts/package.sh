@@ -172,6 +172,8 @@ open(sys.argv[1],"w").write(t.replace(key, add + key, 1))' "$readme_w" "$wlic" |
   cp "$work/icons/ReadMe.info" "$app/NOTICES.info"
   cp "$work/icons/ReadMe.info" "$app/Changes.info"
   cp "$repo/LICENSE" "$app/LICENSE"
+  mkdir -p "$app/licenses"
+  cp "$repo/assets/icon/gorilla/GPL-2.0.txt" "$app/licenses/Gorilla-drawer-GPL-2.0.txt"
   cp "$work/icons/ReadMe.info" "$app/LICENSE.info"
   cp "$repo/packaging/Changes.txt" "$app/Changes"
   mkdir -p "$app/Examples"

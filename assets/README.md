@@ -20,19 +20,28 @@ checks covered 24, 48, 72 and 128 px; native application verification currently
 covers 48 px. Native application `.info` icons are loaded from the target system
 and are not redistributed in this asset directory.
 
-The original assets use the project's [MIT licence](../LICENSE).
+The three SVG files use the project's [MIT licence](../LICENSE).
 Dependency notices are described in [the SVG guide](../docs/svg-dependency.md).
 
-## Program icon
+## Workbench icons
 
-`icon/dockbar.png` and `icon/dockbar-selected.png` are the program's icon, 64x64,
-normal and selected. They are original artwork drawn to sit next to Gorilla, the
-default icon set of AROS, and use none of its artwork. `icon/icon.lua` draws both
-with Aseprite:
+`icon/` holds the icons of the program (`dockbar`), its text files (`text`) and
+its drawer (`drawer`), each normal and selected. `scripts/make-icons.py` puts
+them into the `.info` files.
 
-    aseprite -b --script-param outdir=assets/icon --script assets/icon/icon.lua
+The program and text icons are original artwork, 64x64, drawn to sit next to
+Gorilla. `icon/icon.lua` draws them, and the mark on the drawer, with Aseprite:
 
-`scripts/make-icons.py` puts them into `Dockbar.info`.
+    aseprite -b --script-param name=dockbar --script-param outdir=assets/icon --script assets/icon/icon.lua
+    aseprite -b --script-param name=text --script-param outdir=assets/icon --script assets/icon/icon.lua
+
+The drawer icon is GPL, unlike the rest: `icon/gorilla/def_Drawer.png` is the
+unchanged drawer of [Gorilla](https://github.com/aros-development-team/AROS/tree/master/images/IconSets/Gorilla),
+the default icon set of AROS, distributed under the GNU General Public License
+(`icon/gorilla/LEGAL`, `icon/gorilla/GPL-2.0.txt`). `scripts/make-drawer-icon.py`
+puts the mark on it:
+
+    scripts/make-drawer-icon.py assets/icon/gorilla/def_Drawer.png assets/icon/drawer-mark.png assets/icon/drawer
 
 ## Tabler UI controls
 

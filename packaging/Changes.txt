@@ -1,6 +1,11 @@
 Dockbar changes
 ===============
 
+0.7.2 revision 3
+----------------
+- New icons for the Dockbar drawer and its text files, in the same style as
+  the program icon. The program itself is unchanged.
+
 0.7.2 revision 2
 ----------------
 - New program icon, with a separate picture for the selected state. The
