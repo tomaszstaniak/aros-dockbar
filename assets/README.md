@@ -23,6 +23,17 @@ and are not redistributed in this asset directory.
 The original assets use the project's [MIT licence](../LICENSE).
 Dependency notices are described in [the SVG guide](../docs/svg-dependency.md).
 
+## Program icon
+
+`icon/dockbar.png` and `icon/dockbar-selected.png` are the program's icon, 64x64,
+normal and selected. They are original artwork drawn to sit next to Gorilla, the
+default icon set of AROS, and use none of its artwork. `icon/icon.lua` draws both
+with Aseprite:
+
+    aseprite -b --script-param outdir=assets/icon --script assets/icon/icon.lua
+
+`scripts/make-icons.py` puts them into `Dockbar.info`.
+
 ## Tabler UI controls
 
 `tabler/` contains five unmodified outline SVGs from Tabler Icons, by Paweł Kuna,
