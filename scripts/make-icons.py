@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
 """Write the package's AROS PNG icons (.info) from original drawings.
 
+Dockbar.info holds the two pictures of assets/icon (normal and selected);
+the drawer and ReadMe icons are drawn here.
+
 AROS reads a PNG whose icOn chunk carries the DiskObject attributes
 (workbench/libs/icon/diskobjPNGio.c). Drawing in code keeps the artwork
 reproducible without a host SVG renderer.
@@ -14,6 +17,7 @@ import zlib
 from pathlib import Path
 
 SIZE = 64
+ASSETS = Path(__file__).resolve().parent.parent / "assets" / "icon"
 SS = 4  # supersampling per axis
 
 ATTR_DRAWERX, ATTR_DRAWERY = 0x80001003, 0x80001004
@@ -64,13 +68,30 @@ def chunk(kind, data):
     return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data))
 
 
-def icon_png(pixels, attrs):
+def icon_chunk(attrs):
     body = b""
     for tag, value in attrs:
         body += struct.pack(">I", tag)
         body += value.encode("latin-1") + b"\0" if isinstance(value, str) else struct.pack(">I", value)
+    return chunk(b"icOn", body)
+
+
+def icon_png(pixels, attrs):
     return (b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", SIZE, SIZE, 8, 6, 0, 0, 0))
-            + chunk(b"icOn", body) + chunk(b"IDAT", zlib.compress(pixels, 9)) + chunk(b"IEND", b""))
+            + icon_chunk(attrs) + chunk(b"IDAT", zlib.compress(pixels, 9)) + chunk(b"IEND", b""))
+
+
+def two_state_icon(name, attrs):
+    """An icon of two PNG files: the selected picture follows the normal one."""
+    out = b""
+    for suffix in ("", "-selected"):
+        path = ASSETS / f"{name}{suffix}.png"
+        data = path.read_bytes()
+        if (data[:8] != b"\x89PNG\r\n\x1a\n" or data[12:16] != b"IHDR" or data[-8:-4] != b"IEND"
+                or struct.unpack(">II", data[16:24]) != (SIZE, SIZE)):
+            sys.exit(f"{path}: not a {SIZE}x{SIZE} PNG")
+        out += data[:33] + icon_chunk(attrs) + data[33:]
+    return out
 
 
 def rr(x0, y0, x1, y1, r):
@@ -78,7 +99,7 @@ def rr(x0, y0, x1, y1, r):
 
 
 def dock_parts(top):
-    """The bar with three launchers, shared by the tool and drawer icons."""
+    """The bar with three launchers on the drawer icon."""
     tiles = [(0x4f, 0xa8, 0xe8), (0xf0, 0xb4, 0x3c), (0x6c, 0xc4, 0x7c)]
     parts = [(rr(5, top + 2, 61, top + 22, 5), (0, 0, 0, 70)),
              (rr(4, top, 60, top + 20, 5), (0x76, 0x7d, 0x82, 255)),
@@ -87,10 +108,6 @@ def dock_parts(top):
         x = 11 + i * 15
         parts.append((rr(x, top + 4, x + 12, top + 16, 3), colour + (255,)))
     return parts
-
-
-def tool_icon():
-    return render(dock_parts(30) + [(rr(9, 52, 55, 53.5, .7), (0x9b, 0xdb, 0xd4, 255))])
 
 
 def drawer_icon():
@@ -115,13 +132,15 @@ def main():
     extra = [(ATTR_TOOLTYPE, t) for t in sys.argv[2:]]
     out.mkdir(parents=True, exist_ok=True)
     icons = {
-        "Dockbar.info": (tool_icon(), [(ATTR_TYPE, WBTOOL), (ATTR_STACKSIZE, 65536), (ATTR_FRAMELESS, 1)] + extra),
         "drawer.info": (drawer_icon(), [(ATTR_TYPE, WBDRAWER), (ATTR_FRAMELESS, 1),
                                         (ATTR_DRAWERX, 80), (ATTR_DRAWERY, 80),
                                         (ATTR_DRAWERWIDTH, 460), (ATTR_DRAWERHEIGHT, 220)]),
         "ReadMe.info": (readme_icon(), [(ATTR_TYPE, WBPROJECT), (ATTR_FRAMELESS, 1),
                                         (ATTR_DEFAULTTOOL, "SYS:Utilities/MultiView")]),
     }
+    (out / "Dockbar.info").write_bytes(two_state_icon("dockbar", [
+        (ATTR_TYPE, WBTOOL), (ATTR_STACKSIZE, 65536), (ATTR_FRAMELESS, 1)] + extra))
+    print(out / "Dockbar.info")
     for name, (pixels, attrs) in icons.items():
         (out / name).write_bytes(icon_png(pixels, attrs))
         print(out / name)

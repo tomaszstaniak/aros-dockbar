@@ -1,6 +1,11 @@
 Dockbar changes
 ===============
 
+0.7.2 revision 2
+----------------
+- New program icon, with a separate picture for the selected state. The
+  program itself is unchanged.
+
 0.7.2
 -----
 - Add widget shows where Dockbar looks for widgets. If the drawer is
