@@ -22,11 +22,5 @@
   "next_action": "Wait for review of PR #2219; it merges without conflicts. Assessment only: Wanderer is not changed further.",
   "last_review": "2026-12-31",
   "submission_url": "https://github.com/aros-development-team/AROS/pull/2219",
-  "submission_revision": "854058c854218a84bcd7e7b3c4bf6519a8603d0a",
-  "pending_rebase": {
-    "base": "c106b29acb14a6382425728edee4cfb8d1d083b4",
-    "revision": "957f25c26b5e5aac82a37729d33f58980ec451cf",
-    "patch": "review-20261119.patch",
-    "validation": "pc-x86_64 ABIv1 GCC 10.5.0 in-tree workbench-system-wanderer-app and test-intuition-quick passed. No new runtime or ABIv11 run."
-  }
+  "submission_revision": "854058c854218a84bcd7e7b3c4bf6519a8603d0a"
 }
