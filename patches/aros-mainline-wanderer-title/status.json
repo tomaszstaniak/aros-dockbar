@@ -13,13 +13,20 @@
     "pc-x86_64 v1: workbench-system-wanderer-app and test-intuition built using GCC 10.5.0 and the in-tree SDK at 59860167b36b74f56a96ffbe55ef749e94261002.",
     "Official 20261110 x86_64 nightly in QEMU: native OpenWorkbenchObjectA reproducer fails on stock Wanderer; patched Wanderer passes twice, with 2048 allocations and 12 resizes per run.",
     "Manual navigation to SYS:Prefs and Env-Archive and resize preserve titles.",
-    "2026-11-11: unchanged patch rebased onto df648532; workbench-system-wanderer-app and test-intuition rebuilt at 854058c854 with GCC 10.5.0. Wanderer SHA-256 remains 51bf14886e13b1d3affc738ec18df3ca0f3f7594e62e08eeaca7b4542fa9cead, identical to the runtime-tested binary."
+    "2026-11-11: unchanged patch rebased onto df648532; workbench-system-wanderer-app and test-intuition rebuilt at 854058c854 with GCC 10.5.0. Wanderer SHA-256 remains 51bf14886e13b1d3affc738ec18df3ca0f3f7594e62e08eeaca7b4542fa9cead, identical to the runtime-tested binary.",
+    "2026-12-31: PR head 47a4e405f merged with master b75c35803 locally, x86_64 ABIv1, GCC 10.5.0, QEMU: wanderertitle fails without the change (line 100, rc 5) and passes with it."
   ],
   "tested_targets": [
     "pc-x86_64 v1 (build and runtime)"
   ],
-  "next_action": "PR remains open without human review; master advanced again after the morning rebase, so the branch is BEHIND. Rebase and build before the next submission update; Codacy strlen warnings have been answered.",
-  "last_review": "2026-11-11",
+  "next_action": "Wait for review of PR #2219; it merges without conflicts. Assessment only: Wanderer is not changed further.",
+  "last_review": "2026-12-31",
   "submission_url": "https://github.com/aros-development-team/AROS/pull/2219",
-  "submission_revision": "854058c854218a84bcd7e7b3c4bf6519a8603d0a"
+  "submission_revision": "854058c854218a84bcd7e7b3c4bf6519a8603d0a",
+  "pending_rebase": {
+    "base": "c106b29acb14a6382425728edee4cfb8d1d083b4",
+    "revision": "957f25c26b5e5aac82a37729d33f58980ec451cf",
+    "patch": "review-20261119.patch",
+    "validation": "pc-x86_64 ABIv1 GCC 10.5.0 in-tree workbench-system-wanderer-app and test-intuition-quick passed. No new runtime or ABIv11 run."
+  }
 }
